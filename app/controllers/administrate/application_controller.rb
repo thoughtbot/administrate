@@ -296,33 +296,35 @@ module Administrate
     end
 
     # Override this if you want to customize how resources are saved on creation.
-    # By default, it saves the resource with the :create validation context.
+    # When overriding, ensure you include the implicit :create context along with
+    # any custom contexts.
     #
     # @param resource [ActiveRecord::Base] The resource to be saved.
     # @return [Boolean] Whether the save was successful.
     #
     # @example With custom validation context
     #   def save_on_create(resource)
-    #     context = current_user.super_admin? ? :create : :create_regular_user
-    #     resource.save(context: context)
+    #     custom = current_user.super_admin? ? :admin : :user
+    #     resource.save(context: [:create, custom])
     #   end
     def save_on_create(resource)
-      resource.save(context: resource.new_record? ? :create : :update)
+      resource.save
     end
 
     # Override this if you want to customize how resources are saved on update.
-    # By default, it saves the resource with the :update validation context.
+    # When overriding, ensure you include the implicit :update context along with
+    # any custom contexts.
     #
     # @param resource [ActiveRecord::Base] The resource to be saved.
     # @return [Boolean] Whether the save was successful.
     #
     # @example With custom validation context
     #   def save_on_update(resource)
-    #     context = current_user.super_admin? ? :update : :update_regular_user
-    #     resource.save(context: context)
+    #     custom = current_user.super_admin? ? :admin : :user
+    #     resource.save(context: [:update, custom])
     #   end
     def save_on_update(resource)
-      resource.save(context: :update)
+      resource.save
     end
 
     def paginate_resources(resources)
