@@ -58,7 +58,7 @@ module Administrate
         authorize_resource(resource)
       end
 
-      if resource.save
+      if save_on_create(resource)
         yield(resource) if block_given?
         redirect_to(
           after_resource_created_path(resource),
@@ -75,7 +75,9 @@ module Administrate
 
     def update
       @resource = resource = requested_resource
-      if resource.update(resource_params)
+      resource.assign_attributes(resource_params)
+
+      if save_on_update(resource)
         redirect_to(
           after_resource_updated_path(resource),
           notice: translate_with_resource("update.success"),
@@ -291,6 +293,38 @@ module Administrate
           resource: resource
         )
       end
+    end
+
+    # Override this if you want to customize how resources are saved on creation.
+    # When overriding, ensure you include the implicit :create context along with
+    # any custom contexts.
+    #
+    # @param resource [ActiveRecord::Base] The resource to be saved.
+    # @return [Boolean] Whether the save was successful.
+    #
+    # @example With custom validation context
+    #   def save_on_create(resource)
+    #     custom = current_user.super_admin? ? :admin : :user
+    #     resource.save(context: [:create, custom])
+    #   end
+    def save_on_create(resource)
+      resource.save
+    end
+
+    # Override this if you want to customize how resources are saved on update.
+    # When overriding, ensure you include the implicit :update context along with
+    # any custom contexts.
+    #
+    # @param resource [ActiveRecord::Base] The resource to be saved.
+    # @return [Boolean] Whether the save was successful.
+    #
+    # @example With custom validation context
+    #   def save_on_update(resource)
+    #     custom = current_user.super_admin? ? :admin : :user
+    #     resource.save(context: [:update, custom])
+    #   end
+    def save_on_update(resource)
+      resource.save
     end
 
     def paginate_resources(resources)
