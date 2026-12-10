@@ -68,7 +68,29 @@ module Administrate
         end
       end
 
+      def required?
+        super || association_required?
+      end
+
       private
+
+      # Since Rails 7.1, when `belongs_to_required_validates_foreign_key` is
+      # `false`, the presence validation that `belongs_to` defines carries an
+      # `:if` condition, so `Base#required?` does not treat it as required.
+      # Check the association itself instead.
+      def association_required?
+        return false unless resource.class.respond_to?(:reflect_on_association)
+
+        reflection = resource.class.reflect_on_association(attribute)
+        return false unless reflection&.macro == :belongs_to
+
+        optional = reflection.options[:optional]
+        if optional.nil?
+          resource.class.belongs_to_required_by_default
+        else
+          !optional
+        end
+      end
 
       def candidate_resources
         scope =
