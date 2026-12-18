@@ -239,6 +239,62 @@ describe Administrate::Field::BelongsTo do
     end
   end
 
+  describe "#required?" do
+    it "is true for a belongs_to association that is required by default" do
+      field = Administrate::Field::BelongsTo.new(
+        :order,
+        nil,
+        :form,
+        resource: Payment.new
+      )
+
+      expect(field.required?).to eq(true)
+    end
+
+    it "is false for a belongs_to association declared as optional" do
+      field = Administrate::Field::BelongsTo.new(
+        :territory,
+        nil,
+        :form,
+        resource: Customer.new
+      )
+
+      expect(field.required?).to eq(false)
+    end
+
+    it "is false when belongs_to associations are not required by default" do
+      resource_class = Class.new(ApplicationRecord) do
+        self.table_name = "payments"
+        self.belongs_to_required_by_default = false
+        belongs_to :order, class_name: "Order"
+      end
+      field = Administrate::Field::BelongsTo.new(
+        :order,
+        nil,
+        :form,
+        resource: resource_class.new
+      )
+
+      expect(field.required?).to eq(false)
+    end
+
+    it "is true when the association is declared with `optional: false`" do
+      resource_class = Class.new(ApplicationRecord) do
+        self.table_name = "payments"
+        self.belongs_to_required_by_default = false
+        belongs_to :order, class_name: "Order", optional: false
+      end
+      field = Administrate::Field::BelongsTo.new(
+        :order,
+        nil,
+        :form,
+        resource: resource_class.new
+      )
+
+      expect(field.required?).to eq(true)
+    end
+  end
+
   describe "#associated_resource_options" do
     context "with `order` option" do
       it "returns the resources in correct order" do
