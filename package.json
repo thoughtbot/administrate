@@ -11,7 +11,7 @@
     "@selectize/selectize": "^0.15.2",
     "esbuild": "^0.28.2",
     "jquery": "^3.8.0",
-    "sass": "^1.108.2",
+    "sass": "^1.109.0",
     "trix": "^2.1.19"
   },
   "devDependencies": {
