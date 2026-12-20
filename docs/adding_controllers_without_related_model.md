@@ -11,14 +11,21 @@ routes are displayed in the sidebar and then add a custom dashboard:
 ```erb
 # app/views/admin/stats/index.html.erb 
 
+<% content_for(:title) { display_resource_name(resource_name) } %>
+
 <div style="padding: 20px">
-  <h1>Stats</h1>
+  <h1><%= content_for(:title) %></h1>
   <br>
   <p><b>Total Customers:</b> <%= @stats[:customer_count] %></p>
   <br>
   <p><b>Total Orders:</b> <%= @stats[:order_count] %></p>
 </div>
 ```
+
+The layout reads the page title from `content_for(:title)`. Set it in your
+custom view so the browser tab shows the resource name before the application
+name. Here, `display_resource_name` gets the label from `StatDashboard`,
+and the heading uses the same title.
 
 ```ruby
 # app/dashboards/stat_dashboard.rb
