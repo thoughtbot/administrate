@@ -35,7 +35,7 @@ module Administrate
         @nested_show ||= Administrate::Page::Show.new(
           resolver.dashboard_class.new,
           data || resolver.resource_class.new
-        ) do |page|
+        ).tap do |page|
           page.context = context
         end
       end

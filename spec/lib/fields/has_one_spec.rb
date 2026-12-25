@@ -38,6 +38,18 @@ describe Administrate::Field::HasOne do
 
       expect(show).to be_a(Administrate::Page::Show)
     end
+
+    it "passes the context to the Show" do
+      field = Administrate::Field::HasOne.new(
+        :product_meta_tag,
+        double,
+        :show,
+        resource: build(:product)
+      )
+      field.context = double
+
+      expect(field.nested_show.context).to eq(field.context)
+    end
   end
 
   describe ".permitted_attribute" do
