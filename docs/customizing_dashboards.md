@@ -148,6 +148,26 @@ For `HasMany` associations, sorting is based on the count, so this option is not
 
 **Field::HasOne**
 
+To edit a related record in the parent form, enable nested attributes on
+the parent model. For example, to edit a product's meta tag when editing
+the product:
+
+```ruby
+class Product < ApplicationRecord
+  has_one :product_meta_tag
+  accepts_nested_attributes_for :product_meta_tag
+end
+```
+
+In `ProductDashboard`, add `product_meta_tag: Field::HasOne` to
+`ATTRIBUTE_TYPES` and include `:product_meta_tag` in `FORM_ATTRIBUTES`.
+Choose the fields to show in the nested form by setting `FORM_ATTRIBUTES`
+on `ProductMetaTagDashboard`.
+
+Rails uses `accepts_nested_attributes_for` to define the
+`product_meta_tag_attributes=` writer. Administrate permits the nested
+parameters based on the associated dashboard.
+
 `:order` - Specifies the column used to order the records. It will apply both in
 the table views and in the dropdown menu on the record forms.
 You can set multiple columns as well with direction. E.g.: `"name, email DESC"`.
