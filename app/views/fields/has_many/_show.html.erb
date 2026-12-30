@@ -21,17 +21,19 @@ from the associated resource class's dashboard.
 <% if field.resources.any? %>
   <% order = field.order_from_params(params.fetch(field.name, {})) %>
   <% page_number = params.fetch(field.name, {}).fetch(:page, nil) %>
-  <%= render(
-    "collection",
-    collection_presenter: field.associated_collection(order),
-    collection_field_name: field.name,
-    page: page,
-    resources: field.resources(page_number, order),
-    table_title: field.name,
-    resource_class: field.associated_class,
-  ) %>
-  <% if field.more_than_limit? %>
-    <%= render("pagination", resources: field.resources(page_number), param_name: "#{field.name}[page]") %>
+  <% with_has_many_prefixes(field) do %>
+    <%= render(
+      "collection",
+      collection_presenter: field.associated_collection(order),
+      collection_field_name: field.name,
+      page: page,
+      resources: field.resources(page_number, order),
+      table_title: field.name,
+      resource_class: field.associated_class,
+    ) %>
+    <% if field.more_than_limit? %>
+      <%= render("pagination", resources: field.resources(page_number), param_name: "#{field.name}[page]") %>
+    <% end %>
   <% end %>
 
 <% else %>

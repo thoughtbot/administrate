@@ -78,6 +78,20 @@ Any changes to these template files
 will *only* affect pages that display customers,
 and will leave the show pages for other resources unchanged.
 
+## Customizing the tables of has_many associations
+
+Show pages list the records of `Field::HasMany` using the same partials as the
+index page (`_collection`, `_collection_item_actions`, etc). For example, for a
+`Customer` with many `orders`, these are looked up in `app/views` as follows:
+
+1. `admin/customers/has_many/orders`: this association on this page.
+2. `admin/customers/has_many`: any association on this page.
+3. `admin/has_many/orders`: orders on any show page.
+4. `admin/orders`: also used by the index page of orders.
+5. `admin/application`: also used by all index pages.
+6. `admin/has_many`: any association on any show page.
+7. `administrate/application`: Administrate's defaults.
+
 ## Customizing layouts
 
 Many developers need to customize the layouts of their admin dashboard.
