@@ -20,6 +20,17 @@ module Administrate
       end
     end
 
+    # Within the block, partials rendered by name only (eg: "collection") are
+    # the ones that correspond to the resources listed by a `has_many` field,
+    # instead of those of the page where the field appears.
+    def with_has_many_prefixes(field)
+      original_prefixes = lookup_context.prefixes
+      lookup_context.prefixes = has_many_prefixes(field)
+      yield
+    ensure
+      lookup_context.prefixes = original_prefixes
+    end
+
     def requireness(field)
       field.required? ? "required" : "optional"
     end
@@ -92,6 +103,26 @@ module Administrate
     end
 
     private
+
+    def has_many_prefixes(field)
+      associated_path = field.associated_class.to_s.underscore.pluralize
+      *shared, default = lookup_context.prefixes.reject do |prefix|
+        prefix.end_with?("/#{controller_name}")
+      end
+
+      [
+        # Not meant to have templates. Rails takes the parent folder of the
+        # first prefix as the namespace for `render record`.
+        "#{File.dirname(controller_path)}/_",
+        "#{controller_path}/has_many/#{field.name}",
+        "#{controller_path}/has_many",
+        "#{namespace}/has_many/#{associated_path}",
+        "#{namespace}/#{associated_path}",
+        *shared,
+        "#{namespace}/has_many",
+        default
+      ]
+    end
 
     def default_resource_name(name, opts = {})
       resource_name = (opts[:singular] ? name.to_s : name.to_s.pluralize)

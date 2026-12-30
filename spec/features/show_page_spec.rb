@@ -277,6 +277,70 @@ RSpec.describe "customer show page" do
     end
   end
 
+  describe "partials used to list has_many associations" do
+    it "looks them up from the most to the least specific location" do
+      customer = create(:customer)
+      create(:order, customer: customer)
+      folders = %w[
+        admin/customers/has_many/orders
+        admin/customers/has_many
+        admin/has_many/orders
+        admin/orders
+        admin/application
+        admin/has_many
+      ]
+
+      folders.each_with_index do |folder, index|
+        stub_partials(
+          "admin/customers/_collection" => "Wrong partial",
+          **folders.drop(index).to_h { |f| ["#{f}/_collection", "From #{f}."] }
+        )
+        visit admin_customer_path(customer)
+
+        expect(page).to have_content("From #{folder}.")
+        expect(page).not_to have_content("Wrong partial")
+      end
+    end
+
+    it "applies the same lookup to pagination and nested partials" do
+      customer = create(:customer)
+      create_list(:order, 4, customer: customer)
+      create(:log_entry, logeable: customer)
+      stub_partials(
+        "admin/customers/_collection_item_actions" => "Wrong partial",
+        "admin/orders/_collection_item_actions" => "<td>Refund</td>",
+        "admin/orders/_pagination" => "More orders"
+      )
+
+      visit admin_customer_path(customer)
+
+      expect(table_for_attribute(:orders)).to have_content("Refund")
+      expect(table_for_attribute(:log_entries)).not_to have_content("Refund")
+      expect(page).to have_content("More orders")
+      expect(page).not_to have_content("Wrong partial")
+    end
+
+    it "renders records with the same partials as the index page" do
+      post = create(:blog_post, tags: [create(:blog_tag, name: "ruby")])
+      stub_partials(
+        "admin/blog/tags/_collection" => "<%= render resources %>",
+        "admin/blog/blog/tags/_tag" => "Tag: <%= tag.name %>"
+      )
+
+      [admin_blog_tags_path, admin_blog_post_path(post)].each do |path|
+        visit path
+        expect(page).to have_content("Tag: ruby")
+      end
+    end
+
+    def stub_partials(partials)
+      files = partials.transform_keys { |path| "#{path}.html.erb" }
+      resolver = ActionView::FixtureResolver.new(files)
+      allow(Admin::ApplicationController).to receive(:_view_paths)
+        .and_wrap_original { |original| ActionView::PathSet.new([resolver, *original.call]) }
+    end
+  end
+
   def ids_in_table
     all("tr td:first-child").map(&:text).map(&:to_i)
   end
